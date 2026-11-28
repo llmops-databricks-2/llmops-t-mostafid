@@ -160,7 +160,7 @@ get_call_details_spec = {
 get_call_details_tool = ToolInfo(name="get_call_details", spec=get_call_details_spec, exec_fn=get_call_details)
 
 # COMMAND ----------
-# 3. Tool registry (same as the teacher's section 6): all tools in one place
+# 3. Tool registry: all tools in one place
 
 
 class ToolRegistry:
