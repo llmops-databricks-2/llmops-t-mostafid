@@ -299,7 +299,12 @@ class FundingAgent(ResponsesAgent):
             if last_msg.get("type") == "function_call":
                 events.append(self.handle_tool_call(last_msg, messages))
                 continue
-            llm_output = self.call_llm(messages, allow_tools=i < max_iter - 1)
+            last_round = i == max_iter - 1
+            if last_round:  # no tools now: tell the model to answer with what it has
+                messages.append(
+                    {"role": "user", "content": "Write your final answer now, using the tool results above."}
+                )
+            llm_output = self.call_llm(messages, allow_tools=not last_round)
             messages.append(llm_output)
             events.append(ResponsesAgentStreamEvent(type="response.output_item.done", item=llm_output))
             if llm_output.get("type") == "message":
