@@ -251,3 +251,39 @@ with column descriptions, instructions and example SQL.
 - Answers vary between runs with the same prompt; rules that must always hold were moved into code.
 - The course's `create_mcp_tools` was `async` but calls a synchronous client that starts its own
   event loop; it was made a normal function.
+
+
+## Lecture 4: Tracing and evaluation
+
+### Tracing
+- The agent moved into the package: `src/arxiv_curator/funding_agent.py` (`FundingAgent`, a
+  `ResponsesAgent` adapted from the course's `ArxivAgent`).
+- Spans: `predict` (AGENT) → `memory_load` → `llm_call` (LLM) / `execute_tool` (TOOL) → `memory_save`.
+- Trace tags: `agent_version`, `git_sha`, `model_version`, `deployment_name`; metadata: `mlflow.trace.session`.
+- Destination: dev experiment `/llmops/t-mostafid-dev`, traces in UC (`llmops_dev.t_mostafid.llmops_*`).
+- `notebooks/4.1_tracing.py` sends one traced request; `scripts/show_trace.py` prints a trace's spans.
+
+### Evaluation (`notebooks/4.3_evaluation.py`)
+- Reviewed dataset: 7 questions (road traffic, CCAM, disaster, flood, a "no match" case, a details question).
+- Code checks: `non_empty_answer`, `only_known_call_ids` (no invented calls), `mentions_expected_call`.
+- Domain judge `funding_recommendation_quality`: relevant calls only, deadline + link, never calls an
+  available call "closed", honest when nothing fits.
+- Result: all 3 code checks 1.0 (7/7). Judge pass/fail per question is in the evaluation run.
+
+### Failure investigated
+- Trace `c08ea6ad…b951`: the agent returned an **empty answer**. The trace showed 4 LLM calls: a
+  mistyped call id (`D4-04` instead of `D6-04`) cost one round, so the last call ran without tools and
+  without an instruction, and the model returned `""`.
+- Fix: in the last round, add "Write your final answer now". Fixed trace: `674f5d94…2654`.
+- Regression case: the same question is the first item of the evaluation dataset, with the
+  `non_empty_answer` check.
+
+### Intended trace permissions
+- Traces contain user questions (possibly unpublished research ideas) and the user's identity, so
+  they are not shared publicly.
+- dev: me (manage). acc/prd: the deploy service principal writes traces; course teachers/owner read.
+- The example traces above are sanitized (no user email, no session id beyond this test).
+
+### Issues
+- The SQL warehouse needed for UC trace tables did not start, so the evaluation ran in a personal
+  experiment (`/Users/…/funding-scout-eval`) without UC trace storage.
