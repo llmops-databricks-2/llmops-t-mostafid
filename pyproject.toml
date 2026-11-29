@@ -24,6 +24,7 @@ dependencies = [
     "psycopg==3.3.2",
     "psycopg-pool==3.3.0",
     "psycopg[binary]==3.3.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.39.1",
 ]
 
 [project.optional-dependencies]
@@ -38,7 +39,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where =["src"]
-include = ["arxiv_curator*"]
+include = ["arxiv_curator*", "agent_server*"]
 
 [tool.setuptools.dynamic]
 version = { file = "version.txt" }
@@ -88,3 +89,6 @@ dev = [
 
 [tool.databricks.environment]
 environment_version = "5"
+
+[project.scripts]
+start-server = "agent_server.start_server:main"
