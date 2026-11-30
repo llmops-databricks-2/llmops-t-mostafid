@@ -23,4 +23,4 @@ resources:
           - name: ENABLE_MLFLOW_TRACING
             value: "true"
           - name: GIT_SHA
-            value: local
+            value: ${var.git_sha}

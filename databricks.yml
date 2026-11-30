@@ -28,6 +28,12 @@ variables:
   agent_service_principal_id:
     description: Runtime service principal of the agent app (its id is in the databricks_client_id secret)
     default: "5ee1f7be-8b7f-439f-87cd-9b9c7b30e7f7"
+  git_sha:
+    description: Git commit of the deployment (set by CD)
+    default: local
+  branch:
+    description: Git branch of the deployment (set by CD)
+    default: local
 include:
   - resources/*.yml
 
@@ -48,18 +54,20 @@ targets:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
 
-  # Acceptance: deployed on every merge to main.
+  # Acceptance: deployed by CD (GitHub OIDC), runs as the acc service principal.
   acc:
     variables:
       catalog: llmops_acc
+      agent_service_principal_id: "7171120e-2819-41c7-82ec-d26b05273943"
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
 
-  # Production: deployed after acceptance, once you approve it.
+  # Production: deployed by CD after manual approval, runs as the prd service principal.
   prd:
     variables:
       catalog: llmops_prd
+      agent_service_principal_id: "920bbed5-3cf7-40b8-8add-6786a3a02cd6"
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
