@@ -25,6 +25,9 @@ variables:
   warehouse_id:
     description: SQL warehouse for the Genie space (warehouse_id in project_config.yml)
     default: "2a20a01bf01be73f"
+  agent_service_principal_id:
+    description: Runtime service principal of the agent app (its id is in the databricks_client_id secret)
+    default: "5ee1f7be-8b7f-439f-87cd-9b9c7b30e7f7"
 include:
   - resources/*.yml
 

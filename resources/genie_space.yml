@@ -7,6 +7,9 @@ resources:
       title: funding-scout-space-${bundle.target}
       description: >-
         Ask questions about EU funding calls for road traffic monitoring and disaster management.
+      permissions:
+        - service_principal_name: ${var.agent_service_principal_id}
+          level: CAN_RUN
       warehouse_id: "${var.warehouse_id}"
       # Genie validates this strictly: every id is 32 lowercase hex characters, id-keyed
       # lists are sorted by id, and column_configs are sorted by column_name.
