@@ -11,6 +11,20 @@ artifacts:
     build: uv build
     path: .
 
+# One place for values used by several resources (same idea as the course's databricks.yml)
+variables:
+  usage_policy_id:
+    description: Usage policy for serverless jobs and Apps (usage_policy_id in project_config.yml)
+    default: "8029c297-257c-3909-ba40-79eac5a492aa"
+  catalog:
+    description: Unity Catalog catalog of the target
+    default: llmops_dev
+  schema:
+    description: My schema (same name in every catalog)
+    default: t_mostafid
+  warehouse_id:
+    description: SQL warehouse for the Genie space (warehouse_id in project_config.yml)
+    default: "2a20a01bf01be73f"
 include:
   - resources/*.yml
 
@@ -18,24 +32,31 @@ include:
 # (project_config.yml). Each is deployed under the home folder of whoever deploys it: you from your
 # laptop. A deployment workflow is introduced in a later lecture. The workspace host is
 # set, so `databricks bundle validate -t dev` needs no profile to find it.
+
 targets:
   # Your sandbox. Development mode prefixes every resource with "[dev" and the deployer's name,
   # so your own deploy and the pipeline's never collide.
   dev:
     default: true
     mode: development
+    variables:
+      catalog: llmops_dev
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
 
   # Acceptance: deployed on every merge to main.
   acc:
+    variables:
+      catalog: llmops_acc
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}
 
   # Production: deployed after acceptance, once you approve it.
   prd:
+    variables:
+      catalog: llmops_prd
     workspace:
       host: https://dbc-e81ca4d2-f6bd.cloud.databricks.com
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.target}/${bundle.name}

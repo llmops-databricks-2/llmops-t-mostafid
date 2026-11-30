@@ -7,7 +7,7 @@ resources:
       title: funding-scout-space-${bundle.target}
       description: >-
         Ask questions about EU funding calls for road traffic monitoring and disaster management.
-      warehouse_id: "2a20a01bf01be73f"
+      warehouse_id: "${var.warehouse_id}"
       # Genie validates this strictly: every id is 32 lowercase hex characters, id-keyed
       # lists are sorted by id, and column_configs are sorted by column_name.
       serialized_space:
@@ -22,7 +22,7 @@ resources:
               question: ["Which open calls are about road traffic?"]
         data_sources:
           tables:
-            - identifier: "llmops_${bundle.target}.t_mostafid.funding_calls"
+            - identifier: "${var.catalog}.${var.schema}.funding_calls"
               column_configs:
                 - column_name: call_id
                   description: ["Identifier of the funding call, for example HORIZON-CL5-2027-06-D6-04."]
@@ -68,11 +68,11 @@ resources:
               question: ["Which open calls close soonest?"]
               sql:
                 - "SELECT call_id, title, deadline, url "
-                - "FROM llmops_${bundle.target}.t_mostafid.funding_calls "
+                - "FROM ${var.catalog}.${var.schema}.funding_calls "
                 - "WHERE is_open ORDER BY deadline LIMIT 10"
             - id: "20000000000000000000000000000002"
               question: ["How many open calls are there per search term?"]
               sql:
                 - "SELECT search_term, COUNT(*) AS open_calls "
-                - "FROM llmops_${bundle.target}.t_mostafid.funding_calls "
+                - "FROM ${var.catalog}.${var.schema}.funding_calls "
                 - "WHERE is_open GROUP BY search_term ORDER BY open_calls DESC"
