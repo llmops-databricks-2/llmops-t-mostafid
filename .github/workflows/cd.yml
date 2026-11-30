@@ -3,6 +3,9 @@ name: CD
 
 on:
   workflow_dispatch:
+  # Temporary, for testing before the PRs are merged: run on pushes to this branch
+  push:
+    branches: [feature/lecture5-homework]
 
 concurrency:
   group: databricks-release
