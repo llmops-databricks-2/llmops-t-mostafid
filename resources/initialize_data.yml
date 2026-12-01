@@ -1,0 +1,9 @@
+# Run the ingestion job on every bundle deploy, so funding_calls exists before the Genie space
+# is created (same idea as the course's initialize_data.yml; acc/prd start without data).
+resources:
+  job_runs:
+    initialize-tables:
+      job_id: ${resources.jobs.funding_calls_ingestion.id}
+      lifecycle:
+        triggers:
+          - on_bundle_deploy: true

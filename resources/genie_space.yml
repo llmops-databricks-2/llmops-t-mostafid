@@ -10,6 +10,9 @@ resources:
       permissions:
         - service_principal_name: ${var.agent_service_principal_id}
           level: CAN_RUN
+      lifecycle:
+        depends_on:
+          - resource: job_runs.initialize-tables
       warehouse_id: "${var.warehouse_id}"
       # Genie validates this strictly: every id is 32 lowercase hex characters, id-keyed
       # lists are sorted by id, and column_configs are sorted by column_name.
