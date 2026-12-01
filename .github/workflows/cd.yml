@@ -1,0 +1,27 @@
+# CD: deploy the bundle to acc, then to prd after a manual approval (GitHub environment "prd").
+name: CD
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: databricks-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  acc:
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: acc
+      client_id: ${{ vars.DATABRICKS_CLIENT_ID_ACC }}
+
+  prd:
+    needs: acc
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      target: prd
+      client_id: ${{ vars.DATABRICKS_CLIENT_ID_PRD }}
