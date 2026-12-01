@@ -287,3 +287,41 @@ with column descriptions, instructions and example SQL.
 ### Issues
 - The SQL warehouse needed for UC trace tables did not start, so the evaluation ran in a personal
   experiment (`/Users/…/funding-scout-eval`) without UC trace storage.
+
+
+
+## Lecture 5: Deployment
+
+### App
+- Databricks App `agent-funding-scout-<target>` (`resources/agent_app.yml`), server code in
+  `src/agent_server/` (adapted from the course; runs `FundingAgent` via MLflow AgentServer).
+- `scripts/call_app.py` calls the app's `/invocations` endpoint with my OAuth login.
+- Evidence: HTTP 200, answer with both CCAM calls, deadlines and links (screenshot in the PR).
+- The app is stopped after testing (`databricks apps stop agent-funding-scout-dev`).
+
+### Permissions
+- The app logs in as its own identity and reads two UC secrets (`databricks_client_id`,
+  `databricks_client_secret`); it then works as the runtime service principal.
+- `scripts/grant_app_permissions.py`: app identity → `READ_SECRET` on the two secrets only;
+  runtime principal → `SELECT`/`MODIFY` on the `llmops_*` trace tables.
+- Genie space: runtime principal → `CAN_RUN` (declared in `resources/genie_space.yml`).
+
+### Bundle
+- Values in `databricks.yml` variables instead of hard-coded ids; per-target catalog and runtime
+  service principal; `git_sha`/`branch` set by CD and shown as trace tags.
+- `resources/initialize_data.yml`: the ingestion job runs on every deploy, so `funding_calls`
+  exists before the Genie space is created (new environments start empty).
+
+### CI/CD
+- CI (`ci.yml`): pre-commit + pytest on every PR and push to main.
+- CD (`cd.yml` + `deploy-environment.yml`): GitHub OIDC (no stored password), deploy to acc, then
+  prd. prd only accepts `main` and needs my approval (GitHub environment protection rules).
+- Tested: acc deployed successfully as the acc service principal; prd was correctly rejected from
+  a feature branch.
+
+### Issues
+- The app crashed at first: the runtime principal had no access to the Genie space (found in the
+  app logs) → permission added in the bundle.
+- First acc deploy failed: `funding_calls` did not exist in acc → ingestion now runs on deploy.
+- Needed `databricks-sdk` 0.166 and CLI ≥ 1.24 (`depends_on`, UC secrets `include_value`).
+- Follow-up: start the app in acc/prd from CD (needs the permission grants there too).
